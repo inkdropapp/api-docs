@@ -484,6 +484,8 @@ The note model contains all the information about your notes, such as their titl
 
     Deletes a note with the given note ID.
 
+    To delete a note the way the app does, use [`utils.moveNotesToTrashOrDelete`](/data-access/utils#trash-or-delete-multiple-notes).
+
     ### Parameters
 
     <Properties>
@@ -527,6 +529,9 @@ The note model contains all the information about your notes, such as their titl
   <Col>
 
     Deletes multiple notes with the given note IDs.
+
+    Like [`remove`](#remove-a-note), it skips the trash and leaves what the app keeps about the notes.
+    To delete notes the way the app does, use [`utils.moveNotesToTrashOrDelete`](/data-access/utils#trash-or-delete-multiple-notes).
 
     ### Parameters
 

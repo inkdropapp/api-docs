@@ -335,6 +335,9 @@ Provides convenient methods for managing documents in the local database.
 
     Move the given notes to trash or if they are already in the trash, delete them permanently.
 
+    It also clears what the app keeps about each note, such as its unread mark.
+    Use it instead of [`notes.remove`](/data-access/notes#remove-a-note) or [`notes.removeBatch`](/data-access/notes#remove-a-batch-of-notes) to delete notes the way the app does.
+
     ### Parameters
 
     <Properties>
