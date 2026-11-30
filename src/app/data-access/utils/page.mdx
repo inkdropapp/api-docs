@@ -328,7 +328,7 @@ Provides convenient methods for managing documents in the local database.
 
 ---
 
-## Trash or delete multiple notes {{ label: 'moveNotesToTrashOrDelete(noteIds)' }}
+## Trash or delete multiple notes {{ label: 'moveNotesToTrashOrDelete(noteIds, options)' }}
 
 <Row>
   <Col>
@@ -344,6 +344,15 @@ Provides convenient methods for managing documents in the local database.
       <Property name="noteIds" type="array" required>
       An array of note IDs to either move to trash or delete permanently.
       </Property>
+      <Property name="options" type="object">
+      Options for how the notes are removed.
+
+        <Properties sub>
+          <Property name="permanently" type="boolean">
+            Deletes the notes permanently, wherever they are, instead of moving those outside the trash to it. Default is `false`.
+          </Property>
+        </Properties>
+      </Property>
     </Properties>
 
     ### Returns
@@ -356,6 +365,8 @@ Provides convenient methods for managing documents in the local database.
     ```js
     const db = env.localDB
     await db.utils.moveNotesToTrashOrDelete(["note:BKzzd8iGK", "note:8eea9f7c"])
+    // Delete them even if they are not in the trash
+    await db.utils.moveNotesToTrashOrDelete(["note:BKzzd8iGK"], { permanently: true })
     ```
 
     </CodeGroup>
