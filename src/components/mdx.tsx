@@ -198,11 +198,13 @@ export function Property({
   name,
   type,
   required,
+  deprecated,
   children
 }: {
   name: string
   type?: string
   required?: boolean
+  deprecated?: boolean
   children: React.ReactNode
 }) {
   return (
@@ -210,14 +212,21 @@ export function Property({
       <dl className="m-0 flex flex-wrap items-center gap-x-3 gap-y-2">
         <dt className="sr-only">Name</dt>
         <dd>
-          <code>{name}</code>
+          <code className={deprecated ? 'line-through opacity-60' : undefined}>
+            {name}
+          </code>
         </dd>
         <dt className="sr-only">Type</dt>
         <dd className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
           {type}
         </dd>
         {required && (
-          <dd className="text-xs text-pink-400 dark:text-pink-600">Required</dd>
+          <dd className="text-xs text-emerald-400 dark:text-emerald-600">
+            Required
+          </dd>
+        )}
+        {deprecated && (
+          <dd className="text-xs text-red-500 dark:text-red-600">Deprecated</dd>
         )}
         <dt className="sr-only">Description</dt>
         <dd className="w-full flex-none *:first:mt-0 *:last:mb-0">
