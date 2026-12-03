@@ -154,3 +154,18 @@ env.components.deleteClass(
   'CustomNoteListItemView'
 )
 ```
+
+The built-in note list item shows the note's notebook path above the title in lists that mix notes from several notebooks, such as All Notes, tags and search results.
+To show it in your custom view, render the `NoteListItemNotebookLabel` component with the `note` prop (since v6.4.0).
+It renders nothing in a list of a single notebook.
+
+```tsx
+const NoteListItemNotebookLabel = env.components.getComponentClass<{ note: Note }>(
+  'NoteListItemNotebookLabel'
+)
+
+<NoteListItemNotebookLabel note={note} />
+```
+
+Themes can set its color with the `--note-list-view-item-notebook-color` CSS variable.
+See [app-components.tsx](https://github.com/inkdropapp/plugins/blob/main/packages/layout-example/src/app-components.tsx) of the example plugin for a wrapper that also works on app versions that don't have the component.

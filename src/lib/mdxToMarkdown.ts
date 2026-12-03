@@ -161,10 +161,12 @@ function buildPropertyItem(
   const name = getAttr(node, 'name')
   const type = getAttr(node, 'type')
   const required = getAttr(node, 'required') === true
+  const deprecated = getAttr(node, 'deprecated') === true
 
   const meta = [
     typeof type === 'string' ? type : null,
-    required ? 'required' : null
+    required ? 'required' : null,
+    deprecated ? 'deprecated' : null
   ]
     .filter(Boolean)
     .join(', ')
