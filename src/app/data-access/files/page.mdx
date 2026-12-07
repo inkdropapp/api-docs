@@ -127,8 +127,11 @@ Files capture all the essential details about the image attachments, such as con
       <Property name="getAsBuffer()">
         Retrieves the file attachment's data as a buffer.
       </Property>
-      <Property name="saveFileSync(dirToSave: string)">
-        Synchronously saves the file to the provided directory and returns the saved file's name.
+      <Property name="saveFile(dirToSave: string)">
+        Saves the file to the provided directory, which must exist and be given as an absolute path. Returns a Promise of the saved file's name. Available since v6.4.0.
+      </Property>
+      <Property name="saveFileSync(dirToSave: string)" deprecated>
+        Use `saveFile()` instead. Synchronously saves the file to the provided directory and returns the saved file's name.
       </Property>
       <Property name="toObject()">
         Converts the file instance into a plain JavaScript object.

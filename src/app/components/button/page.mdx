@@ -23,24 +23,38 @@ const Button = env.components.getComponentClass<ButtonProps>('Button')
 
 ```typescript
 type ButtonProps = {
-  // The element type to render as. Defaults to 'button'.
+  /** The element type to render as. Defaults to `'button'`. */
   as?: React.ElementType
-  // The name of a Streamline icon to render before the children.
+  /** The name of a Streamline icon to render before the children. */
   icon?: string
-  // Render with primary styling.
+  /** What the button stands for, shown by its color. Without one it is the neutral button. */
+  variant?: 'primary' | 'positive' | 'negative'
+  /**
+   * How the button is drawn: `solid` is filled (the default), `basic` is outlined,
+   * and `bare` has none of the button chrome, for a button with its own look.
+   */
+  appearance?: 'solid' | 'basic' | 'bare'
+  /** The size of the button. Defaults to `'medium'`. */
+  size?: 'mini' | 'tiny' | 'small' | 'medium' | 'large' | 'big' | 'huge' | 'massive'
+  /** Shows a spinner in place of the label. */
+  loading?: boolean
+  /** @deprecated Use `variant="primary"`. */
   primary?: boolean
-  // Render with negative (destructive) styling.
+  /** @deprecated Use `variant="negative"`. */
   negative?: boolean
-  // Render with basic styling.
+  /** @deprecated Use `appearance="basic"`. */
   basic?: boolean
-  // Render without the default `ui button` classes.
+  /** @deprecated Use `appearance="bare"`. */
   bare?: boolean
-  // Tooltip content shown while hovering the button.
+  /** Tooltip content shown while hovering the button. */
   tooltip?: React.ReactNode
-  // Additional class name applied to the tooltip.
+  /** Additional class name applied to the tooltip. */
   tooltipClassName?: string
 } & React.ButtonHTMLAttributes<HTMLButtonElement>
 ```
+
+`variant`, `appearance`, `size` and `loading` are available since v6.4.0.
+A `<button>` gets `type="button"` unless you pass a `type`, so it never submits a form by accident.
 
 ## Example
 
@@ -58,7 +72,7 @@ const SaveButton: React.FC = () => {
   }, [])
 
   return (
-    <Button primary tooltip="Save the note" onClick={onClick}>
+    <Button variant="primary" tooltip="Save the note" onClick={onClick}>
       Save
     </Button>
   )

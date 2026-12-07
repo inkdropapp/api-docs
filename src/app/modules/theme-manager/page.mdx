@@ -94,3 +94,55 @@ Get the names of enabled themes from the configuration.
   </Col>
 </Row>
 
+---
+
+## Select a Theme {{ label: 'selectTheme(name)' }}
+
+Activate the theme the user picked by hand.
+It also turns off the automatic light/dark toggle, which would otherwise replace the theme on the next launch or system appearance change.
+Available since v6.4.0.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="name" type="string" required>
+        The theme package name to activate.
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    ```ts
+    env.themes.selectTheme('nord')
+    ```
+  </Col>
+</Row>
+
+---
+
+## Select the System Theme {{ label: 'selectSystemTheme()' }}
+
+Go back to the default light or dark theme, whichever the system appearance calls for, and keep following it.
+Available since v6.4.0.
+
+---
+
+## Get a Theme Palette {{ label: 'getThemePalette(name)' }}
+
+Read a theme package's [`palette.json`](/guides/create-a-theme#generating-palette-json).
+It re-reads the file on each call, so memoize the result if you need it repeatedly.
+Available since v6.4.0.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="name" type="string" required>
+        The theme package name.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a map of CSS variable name to color value, e.g. `{ "--page-background": "hsl(192deg 100% 5%)" }`, or `null` if the theme can't be resolved or its palette is missing or unreadable.
+  </Col>
+</Row>

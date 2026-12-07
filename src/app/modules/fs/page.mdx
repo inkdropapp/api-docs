@@ -1,0 +1,339 @@
+export const metadata = {
+  title: 'File System',
+  description: 'Read, write, and watch files on disk from your plugin through the main process.',
+}
+
+# File System
+
+Gives plugins asynchronous access to the file system through the main process.
+Available as `env.fs` on the [Environment](/modules/environment) passed to `activate(env)`, since Inkdrop v6.4.0.{{ className: 'lead' }}
+
+```ts
+import type { Environment, IInkdropPlugin } from '@inkdropapp/types'
+import { path } from 'inkdrop'
+
+class YourPlugin implements IInkdropPlugin {
+  async activate(env: Environment) {
+    const filePath = path.join(env.userDataPath, 'my-plugin.json')
+    if (await env.fs.exists(filePath)) {
+      const settings = JSON.parse(await env.fs.readFile(filePath, 'utf8'))
+    }
+  }
+}
+
+export default new YourPlugin()
+```
+
+Every method returns a Promise, and every path must be absolute.
+A failed call rejects with an error that keeps its Node.js `code`, such as `ENOENT`:
+
+```ts
+try {
+  await env.fs.readFile('/path/to/missing.txt', 'utf8')
+} catch (error) {
+  if (error.code === 'ENOENT') {
+    // The file does not exist
+  }
+}
+```
+
+To build and take apart paths, use the [path module](#path-module) of the `inkdrop` module.
+
+---
+
+## Read a file {{ label: 'readFile(filePath, encoding?)' }}
+
+Read a whole file.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="filePath" type="string" required>
+        The absolute path of the file.
+      </Property>
+      <Property name="encoding" type="string">
+        How to decode the content: `utf8`, `utf-8`, `utf16le`, `latin1`, `ascii`, `base64`, `base64url` or `hex`.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise of a string when `encoding` is given, and of a `Uint8Array` with the raw bytes otherwise.
+  </Col>
+  <Col sticky>
+    ```ts {{ title: 'Read a text file' }}
+    const text = await env.fs.readFile('/path/to/note.md', 'utf8')
+    ```
+
+    ```ts {{ title: 'Read raw bytes' }}
+    const bytes = await env.fs.readFile('/path/to/image.png')
+    ```
+  </Col>
+</Row>
+
+---
+
+## Write a file {{ label: 'writeFile(filePath, data, encoding?)' }}
+
+Write a file, replacing it if it exists.
+The parent directory must exist.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="filePath" type="string" required>
+        The absolute path of the file.
+      </Property>
+      <Property name="data" type="string | Uint8Array" required>
+        The text or raw bytes to write.
+      </Property>
+      <Property name="encoding" type="string">
+        How to encode `data` when it is a string. Defaults to `utf8`.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise that resolves when the file has been written.
+  </Col>
+  <Col sticky>
+    ```ts
+    await env.fs.writeFile('/path/to/note.md', '# Hello')
+    ```
+  </Col>
+</Row>
+
+---
+
+## List a directory {{ label: 'readdir(dirPath)' }}
+
+List the entries of a directory, without descending into it.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="dirPath" type="string" required>
+        The absolute path of the directory.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise of an array of entries.
+    Unlike Node's `Dirent`, the type checks are boolean properties, not methods.
+
+    <Properties>
+      <Property name="name" type="string">
+        The file or directory name, without its parent path.
+      </Property>
+      <Property name="isFile" type="boolean">
+        `true` if the entry is a file.
+      </Property>
+      <Property name="isDirectory" type="boolean">
+        `true` if the entry is a directory.
+      </Property>
+      <Property name="isSymbolicLink" type="boolean">
+        `true` if the entry is a symbolic link.
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    ```ts
+    const entries = await env.fs.readdir('/path/to/dir')
+    const fileNames = entries
+      .filter(entry => entry.isFile)
+      .map(entry => entry.name)
+    ```
+  </Col>
+</Row>
+
+---
+
+## Get file information {{ label: 'stat(targetPath)' }}
+
+Get information about a file or directory.
+Symbolic links are followed.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="targetPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise of the information.
+    Unlike Node's `Stats`, the type checks are boolean properties, not methods.
+
+    <Properties>
+      <Property name="size" type="number">
+        The size in bytes.
+      </Property>
+      <Property name="isFile" type="boolean">
+        `true` if it is a file.
+      </Property>
+      <Property name="isDirectory" type="boolean">
+        `true` if it is a directory.
+      </Property>
+      <Property name="mtimeMs" type="number">
+        The last modification time, in milliseconds since the Unix epoch.
+      </Property>
+      <Property name="birthtimeMs" type="number">
+        The creation time, in milliseconds since the Unix epoch.
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    ```ts
+    const { size, mtimeMs } = await env.fs.stat('/path/to/note.md')
+    ```
+  </Col>
+</Row>
+
+---
+
+## Check existence {{ label: 'exists(targetPath)' }}
+
+Check whether a file or directory exists.
+Symbolic links are followed, so a link whose target is missing counts as not existing.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="targetPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise of a boolean.
+  </Col>
+</Row>
+
+---
+
+## Create a directory {{ label: 'mkdir(dirPath, options?)' }}
+
+Create a directory.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="dirPath" type="string" required>
+        The absolute path of the directory.
+      </Property>
+      <Property name="options.recursive" type="boolean">
+        If `true`, missing parents are created and an existing directory is not an error.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise that resolves when the directory has been created.
+  </Col>
+  <Col sticky>
+    ```ts
+    await env.fs.mkdir('/path/to/a/b/c', { recursive: true })
+    ```
+  </Col>
+</Row>
+
+---
+
+## Set file times {{ label: 'utimes(targetPath, times)' }}
+
+Set the access and modification times of a file or directory.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="targetPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+      <Property name="times.atimeMs" type="number" required>
+        The last access time, in milliseconds since the Unix epoch.
+      </Property>
+      <Property name="times.mtimeMs" type="number" required>
+        The last modification time, in milliseconds since the Unix epoch.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise that resolves when the times have been set.
+  </Col>
+</Row>
+
+---
+
+## Watch for changes {{ label: 'watch(targetPath, listener)' }}
+
+Watch a file, or a directory with everything under it, for changes.
+Entries that already exist when the watch starts are not reported.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="targetPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+      <Property name="listener(event)" type="function" required>
+        Function to be called for each change.
+        `event.type` is one of `add`, `change`, `unlink`, `addDir` and `unlinkDir`, and `event.path` is the absolute path of the entry that changed.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise of a [Disposable](/event-subscription/disposable) that stops the watch.
+    Dispose it when your plugin deactivates.
+  </Col>
+  <Col sticky>
+    ```ts
+    const watcher = await env.fs.watch('/path/to/dir', event => {
+      console.log(event.type, event.path)
+    })
+
+    // Later, e.g. in deactivate()
+    watcher.dispose()
+    ```
+  </Col>
+</Row>
+
+---
+
+## Path module {{ label: 'path' }}
+
+The `inkdrop` module exports `path`, a set of functions for working with file paths that follow the rules of the platform the app runs on.
+Use it instead of Node's `path` module.
+
+```ts
+import { path } from 'inkdrop'
+
+const fileName = path.basename(filePath)
+const destPath = path.join(destDir, fileName)
+```
+
+Each function behaves like the one of the same name in [Node's `path` module](https://nodejs.org/api/path.html), except where noted.
+
+<Properties>
+  <Property name="join(...paths: string[])">
+    Joins the segments with the platform separator and normalizes the result.
+  </Property>
+  <Property name="dirname(path: string)">
+    Returns the directory part of a path.
+  </Property>
+  <Property name="basename(path: string, suffix?: string)">
+    Returns the last part of a path. Pass `suffix` to remove an extension from the result.
+  </Property>
+  <Property name="extname(path: string)">
+    Returns the extension of a path, from the last `.` to the end, or `''`.
+  </Property>
+  <Property name="relative(from: string, to: string)">
+    Returns the relative path from `from` to `to`.
+    Unlike Node's, both paths must be absolute, because there is no working directory to resolve a relative one against. On Windows they must also start with a drive (`C:\`) or a UNC root (`\\server\share`). It throws a `TypeError` when either path is not absolute.
+  </Property>
+</Properties>

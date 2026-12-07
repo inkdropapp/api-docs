@@ -1507,6 +1507,17 @@ Opens the URL at the cursor in the default browser.
 
 Copies the URL at the cursor to the clipboard.
 
+### editor:copy-line-link {{ selector: '.cm-editor' }}
+
+Copies a Markdown link to the selected lines of the note to the clipboard, e.g. `[Title](inkdrop://note/ID#L5-L8)`.
+When dispatched on a line number in the gutter that is outside the selection, it links to that line only.
+
+### editor:copy-section-link {{ selector: '.cm-editor' }}
+
+Copies a Markdown link to the section at the cursor to the clipboard, e.g. `[Title](inkdrop://note/ID#setup)`.
+The section is the heading on the cursor's line or the nearest one above it.
+When there is no heading above, it links to the line instead.
+
 ### editor:paste-url {{ selector: '.cm-editor' }}
 
 Pastes a URL at the cursor. If text is selected, wraps it as a Markdown link.
