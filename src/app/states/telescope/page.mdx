@@ -1,0 +1,68 @@
+export const metadata = {
+  title: 'telescope',
+  description: 'An app state of Telescope in Inkdrop. This section explains how to fetch and manipulate the `telescope` state.',
+}
+
+# telescope
+
+An [app state](/guides/flux-architecture) of Telescope in Inkdrop.
+You can obtain the `telescope` state and integrate it with React components.{{ className: 'lead' }}
+
+---
+
+## Data Structure
+
+<Row>
+  <Col>
+    <Properties>
+      <Property name="isOpen" type="boolean">
+        `true` if Telescope is open.
+      </Property>
+      <Property name="query" type="string">
+        The search query typed in the Telescope input.
+      </Property>
+      <Property name="scopedSourceId" type="string | null">
+        The ID of the source that the search is scoped to.
+        `null` if Telescope searches all available sources.
+      </Property>
+      <Property name="scopedWorkspaceId" type="string | null">
+        The notebook ID of the workspace that the search is scoped to.
+        `null` if the search is not scoped to a workspace.
+      </Property>
+      <Property name="initialSelectedItemId" type="string | null">
+        The ID of the item to be selected initially.
+      </Property>
+      <Property name="cancelBehavior" type="'close' | 'backToIndex' | null">
+        The behavior when canceling on an empty query, which represents either `'close'`, `'backToIndex'` or `null`.
+      </Property>
+      <Property name="isLoading" type="boolean">
+        `true` while the search results are being loaded.
+      </Property>
+      <Property name="modifierKeys" type="{ alt: boolean, shift: boolean, cmd: boolean, ctrl: boolean }">
+        The modifier keys currently pressed.
+      </Property>
+      <Property name="activeElement" type="HTMLElement | null">
+        The element that was focused before Telescope was opened.
+        `null` if Telescope is closed.
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    Get the `telescope` state manually:
+
+    ```js
+    const { telescope } = env.store.getState()
+    ```
+
+    Connect the state with your React component:
+
+    ```js
+    import { useSelector } from 'react-redux'
+    const selector = ({ telescope }) => telescope
+    const MyComponent = props => {
+      const telescope = useSelector(selector)
+      // render
+    }
+    ```
+  </Col>
+</Row>

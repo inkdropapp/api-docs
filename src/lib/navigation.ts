@@ -102,7 +102,9 @@ export const navigation: Array<NavGroup> = [
       { title: 'Notes', href: '/states/notes' },
       { title: 'Preview', href: '/states/preview' },
       { title: 'Query context', href: '/states/query-context' },
+      { title: 'Sidebar', href: '/states/sidebar' },
       { title: 'Tags', href: '/states/tags' },
+      { title: 'Telescope', href: '/states/telescope' },
       { title: 'Stats', href: '/states/stats' }
     ]
   },
