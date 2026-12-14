@@ -1,0 +1,54 @@
+export const metadata = {
+  title: 'sidebar',
+  description: 'An app state of the sidebar in Inkdrop. This section explains how to fetch and manipulate the `sidebar` state.',
+}
+
+# sidebar
+
+An [app state](/guides/flux-architecture) of the sidebar in Inkdrop.
+You can obtain the `sidebar` state and integrate it with React components.{{ className: 'lead' }}
+
+---
+
+## Data Structure
+
+<Row>
+  <Col>
+    <Properties>
+      <Property name="workspace" type="object">
+        The workspace state of the sidebar.
+
+        <Properties sub>
+          <Property name="bookId" type="string | undefined">
+            The notebook ID of the currently opened workspace.
+            `undefined` if no workspace is opened.
+          </Property>
+          <Property name="visible" type="boolean">
+            `true` if the workspace is shown in the sidebar.
+          </Property>
+          <Property name="loading" type="boolean">
+            `true` while the workspace is being loaded.
+          </Property>
+        </Properties>
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    Get the `sidebar` state manually:
+
+    ```js
+    const { sidebar } = env.store.getState()
+    ```
+
+    Connect the state with your React component:
+
+    ```js
+    import { useSelector } from 'react-redux'
+    const selector = ({ sidebar }) => sidebar
+    const MyComponent = props => {
+      const sidebar = useSelector(selector)
+      // render
+    }
+    ```
+  </Col>
+</Row>

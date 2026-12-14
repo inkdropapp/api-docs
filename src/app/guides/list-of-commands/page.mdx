@@ -1349,6 +1349,14 @@ An empty selection joins the line at the cursor with the one below it.
 ### editor:jump-to-line {{ selector: '.cm-editor' }}
 
 Toggles a dialog which allows you to jump to the line at the specified number.
+If `line` is given, it jumps directly to that line without opening the dialog.
+
+<Properties sub title="Arguments">
+  <Property name="line" type="number">
+    (Optional) The destination line number, starting from 1.
+    A number outside the note is clamped to the first or the last line.
+  </Property>
+</Properties>
 
 ### editor:kill-line {{ selector: '.cm-editor' }}
 
