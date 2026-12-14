@@ -21,6 +21,25 @@ You can obtain the `telescope` state and integrate it with React components.{{ c
       <Property name="query" type="string">
         The search query typed in the Telescope input.
       </Property>
+      <Property name="options" type="object[]">
+        The search results shown in Telescope, sorted by score from highest to lowest.
+
+        <Properties sub>
+          <Property name="item" type="TelescopeSourceItem">
+            The item provided by the source.
+          </Property>
+          <Property name="source" type="TelescopeSource">
+            The [source](/modules/telescope-manager#telescope-source) that provided the item.
+          </Property>
+          <Property name="match" type="number[]">
+            The ranges of the item's label that match the query.
+            Each pair of adjacent numbers is the start and the end of a range.
+          </Property>
+          <Property name="score" type="number">
+            How well the item matches the query, including the item's `boost`.
+          </Property>
+        </Properties>
+      </Property>
       <Property name="scopedSourceId" type="string | null">
         The ID of the source that the search is scoped to.
         `null` if Telescope searches all available sources.
