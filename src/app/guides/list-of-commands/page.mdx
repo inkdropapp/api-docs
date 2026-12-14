@@ -1353,7 +1353,8 @@ If `line` is given, it jumps directly to that line without opening the dialog.
 
 <Properties sub title="Arguments">
   <Property name="line" type="number">
-    (Optional) The destination line number.
+    (Optional) The destination line number, starting from 1.
+    A number outside the note is clamped to the first or the last line.
   </Property>
 </Properties>
 

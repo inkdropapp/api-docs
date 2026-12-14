@@ -33,7 +33,9 @@ You can obtain the `telescope` state and integrate it with React components.{{ c
         The ID of the item to be selected initially.
       </Property>
       <Property name="cancelBehavior" type="'close' | 'backToIndex' | null">
-        The behavior when canceling on an empty query, which represents either `'close'`, `'backToIndex'` or `null`.
+        What canceling does when the query is empty and the search is scoped to a source.
+        `'close'` closes Telescope.
+        `'backToIndex'` and `null` go back to searching all available sources.
       </Property>
       <Property name="isLoading" type="boolean">
         `true` while the search results are being loaded.
