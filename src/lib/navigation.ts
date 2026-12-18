@@ -73,6 +73,7 @@ export const navigation: Array<NavGroup> = [
       { title: 'Component Manager', href: '/modules/component-manager' },
       { title: 'Environment', href: '/modules/environment' },
       { title: 'File System', href: '/modules/fs' },
+      { title: 'I18n Manager', href: '/modules/i18n-manager' },
       { title: 'Keymap Manager', href: '/modules/keymap-manager' },
       { title: 'Layout Manager', href: '/modules/layout-manager' },
       { title: 'Markdown Renderer', href: '/modules/markdown-renderer' },
