@@ -125,7 +125,7 @@ The examples use `env`, the [Environment](/modules/environment) that `activate(e
 
 ### `fs` → `env.fs`
 
-[`env.fs`](/modules/fs) reads, writes and watches files through the main process. It has `readFile`, `writeFile`, `readdir`, `stat`, `exists`, `mkdir`, `utimes` and `watch`. Every method returns a promise and takes an absolute path. There are no `...Sync` methods.
+[`env.fs`](/modules/fs) reads, writes and watches files through the main process. It has `readFile`, `writeFile`, `readdir`, `stat`, `exists`, `mkdir`, `utimes`, `rename`, `rm` and `watch`. Every method returns a promise and takes an absolute path. There are no `...Sync` methods.
 
 ```js
 // Before
@@ -140,7 +140,7 @@ if (await env.fs.exists(filePath)) {
 }
 ```
 
-`readFile` without an encoding returns a `Uint8Array`, not a `Buffer`. `env.fs` cannot delete, rename or move a file.
+`readFile` without an encoding returns a `Uint8Array`, not a `Buffer`. `rm` takes the place of `unlink` and `rmdir`.
 
 ### `path` → the `path` export of `inkdrop`
 
@@ -209,7 +209,6 @@ There is no API for these yet:
 - `net`, `vm`, `module`
 - `os.homedir()` and `os.tmpdir()`
 - `ipcRenderer` and `webUtils` of `electron`
-- deleting, renaming or moving a file
 
 If your plugin needs one of them, tell us what it does with it on [the forum](https://forum.inkdrop.app/), so that we can add what is missing before Node.js is turned off. A program that runs outside the app can read and write notes through the [local HTTP server](/data-access/local-http-server).
 
