@@ -186,7 +186,7 @@ Resolve a package name to a disk path.
     </Properties>
 
     ### Returns
-    Returns a String folder path or undefined if not resolvable.
+    Returns a Promise that resolves to a String folder path, or to `undefined` if the name is not a package Inkdrop can load.
   </Col>
 </Row>
 
@@ -226,7 +226,7 @@ Enable the package with the specified name.
     </Properties>
 
     ### Returns
-    Returns the [Package](/modules/package) that was enabled, or `null` if it isn't loaded.
+    Returns a Promise that resolves to the [Package](/modules/package) that was enabled, or to `null` if it could not be loaded.
   </Col>
 </Row>
 
@@ -246,7 +246,7 @@ Disable the package with the specified name.
     </Properties>
 
     ### Returns
-    Returns the [Package](/modules/package) that was disabled, or `null` if it isn't loaded.
+    Returns a Promise that resolves to the [Package](/modules/package) that was disabled, or to `null` if it could not be loaded.
   </Col>
 </Row>
 
@@ -385,7 +385,7 @@ Retrieve an array of paths for all available packages.
 <Row>
   <Col>
     ### Returns
-    Returns an Array of Strings with all available package paths.
+    Returns a Promise that resolves to an Array of Strings with all available package paths.
   </Col>
 </Row>
 
@@ -398,7 +398,7 @@ Get a list of all available package names.
 <Row>
   <Col>
     ### Returns
-    Returns an Array of Strings with all available package names.
+    Returns a Promise that resolves to an Array of Strings with all available package names.
   </Col>
 </Row>
 
@@ -411,7 +411,7 @@ Obtain metadata for all available packages.
 <Row>
   <Col>
     ### Returns
-    Returns an Array of Objects with metadata for all available packages.
+    Returns a Promise that resolves to an Array of Objects with metadata for all available packages.
   </Col>
 </Row>
 
