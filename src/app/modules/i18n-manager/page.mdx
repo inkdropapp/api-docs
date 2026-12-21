@@ -1,0 +1,128 @@
+export const metadata = {
+  title: 'I18n Manager',
+  description: 'How to translate your plugin into the languages Inkdrop supports.',
+}
+
+# I18n Manager
+
+Gives your plugin its own translations.
+Available as `env.i18n` on the [Environment](/modules/environment) passed to `activate(env)`, since Inkdrop v6.5.0.{{ className: 'lead' }}
+
+Inkdrop is available in English (`en`) and Japanese (`ja`). Put one JSON file per language in the `locales` directory of your plugin, and Inkdrop loads them together with the plugin:
+
+```
+my-plugin/
+├── locales
+│   ├── en.json
+│   └── ja.json
+└── package.json
+```
+
+Then look the messages up with a translator:
+
+```ts
+import type { Environment, IInkdropPlugin } from '@inkdropapp/types'
+
+class MyPlugin implements IInkdropPlugin {
+  activate(env: Environment) {
+    const t = env.i18n.getTranslator('my-plugin')
+    env.notifications.addInfo(t('exported', { count: 3 }))
+  }
+}
+
+export default new MyPlugin()
+```
+
+<Note>
+  An app older than v6.5.0 has no `env.i18n`. Set `engines.inkdrop` in your `package.json` to `^6.5.0` when you use it. If your `package.json` has a `files` field, add `locales` to it.
+</Note>
+
+---
+
+## Message format
+
+<CodeGroup title="Messages">
+
+```json {{ title: 'locales/en.json' }}
+{
+  "dialog": {
+    "title": "Export \"{{notebook}}\""
+  },
+  "exported_one": "Exported {{count}} note",
+  "exported_other": "Exported {{count}} notes"
+}
+```
+
+```json {{ title: 'locales/ja.json' }}
+{
+  "dialog": {
+    "title": "「{{notebook}}」をエクスポート"
+  },
+  "exported_other": "{{count}}件のノートをエクスポートしました"
+}
+```
+
+</CodeGroup>
+
+- **Nested messages**: a dot in the key goes into a nested object, as in `t('dialog.title')`.
+- **Placeholders**: `{{name}}` is replaced with the value of that name, as in `t('dialog.title', { notebook: 'Work' })`. Values are put in as they are, with no HTML escaping.
+- **Plurals**: add the suffixes `_one` and `_other` to the key, and pass `count` with the key without the suffix: `t('exported', { count: 3 })`. Japanese has only `_other`.
+
+When the app's language has no message for a key, the English one is used. When English has none either, you get the key itself, so always ship `locales/en.json`.
+
+---
+
+## Get a translator {{ label: 'getTranslator(pluginName)' }}
+
+Get the function that looks up the messages of a plugin in the app's language.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="pluginName" type="string" required>
+        The `name` in the `package.json` of your plugin.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a function `t(key, values?)` that returns the message as a string.
+  </Col>
+  <Col sticky>
+    <CodeGroup title="Looking up a message">
+    ```js
+    const t = env.i18n.getTranslator('my-plugin')
+
+    t('dialog.title', { notebook: 'Work' })
+    t('exported', { count: 1 })
+    ```
+    </CodeGroup>
+  </Col>
+</Row>
+
+---
+
+## Translate the settings
+
+The titles and descriptions of your plugin's settings are looked up by key, so the [config schema](/modules/config) does not change. For a setting named `autoSave`, add:
+
+```json {{ title: 'locales/ja.json' }}
+{
+  "config": {
+    "autoSave": {
+      "title": "自動保存",
+      "description": "変更を自動で保存します"
+    }
+  }
+}
+```
+
+A setting without these keys shows the `title` and `description` of the schema. The values of an `enum` are shown as they are.
+
+## Translate the menus
+
+Menu files do not use the `locales` directory. Add `localizedLabels` to each item instead. See [Menu Manager](/modules/menu-manager#localized-labels).
+
+## Read the language
+
+`env.language` holds the language the app shows, such as `'en'` or `'ja'`. It stays the same until the app restarts. For style sheets, the `body` element has the matching class `locale-en` or `locale-ja`.
