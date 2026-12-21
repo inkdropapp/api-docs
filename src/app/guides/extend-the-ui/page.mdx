@@ -164,8 +164,45 @@ const NoteListItemNotebookLabel = env.components.getComponentClass<{ note: Note 
   'NoteListItemNotebookLabel'
 )
 
-<NoteListItemNotebookLabel note={note} />
+{NoteListItemNotebookLabel && <NoteListItemNotebookLabel note={note} />}
 ```
+
+`getComponentClass` returns `undefined` for a component the app doesn't have, so check it before rendering.
 
 Themes can set its color with the `--note-list-view-item-notebook-color` CSS variable.
 See [app-components.tsx](https://github.com/inkdropapp/plugins/blob/main/packages/layout-example/src/app-components.tsx) of the example plugin for a wrapper that also works on app versions that don't have the component.
+
+Since v6.5.0, your view also receives two props for the row's indicators:
+
+- `unread`: `true` when the note carries the unread mark.
+- `flash`: the flash of the row's left bar when an agent last read or wrote the note, as `{ key, kind, startedAt }`. `kind` is `'read'` or `'write'`, a new `key` plays the flash again, and `startedAt` is in Unix milliseconds.
+
+If your view renders the built-in `NoteListItemView` component, pass both on, or the row loses its unread dot and its flash.
+
+To build your own row with the built-in look, use the `NoteListItemLayout` component.
+It draws the row and the indicators and leaves the content to you: pass `active`, `focused`, `unread` and `flash`, and put the parts in `NoteListItemLayout.Notebook`, `.Header`, `.Description`, `.Meta`, `.Date` and `.TextSummary`. The built-in row puts `.Date` inside `.Meta`, and `.Meta` inside `.Description`.
+In `.Date`, the `RelativeDateTime` component shows a time as how long ago it was and keeps itself up to date.
+Both are registered since v6.5.0, and their props are typed in [`@inkdropapp/types`](https://npmx.dev/package/@inkdropapp/types) 0.3.0.
+
+```tsx
+import type {
+  NoteListItemLayout,
+  RelativeDateTime as RelativeDateTimeComponent
+} from '@inkdropapp/types'
+
+const Layout = env.components.getComponentClass('NoteListItemLayout') as NoteListItemLayout
+const RelativeDateTime = env.components.getComponentClass(
+  'RelativeDateTime'
+) as RelativeDateTimeComponent
+
+<Layout active={active} focused={focused} unread={unread} flash={flash} onClick={handleClick}>
+  <Layout.Header>{note.title}</Layout.Header>
+  <Layout.Description>
+    <Layout.Meta>
+      <Layout.Date>
+        <RelativeDateTime value={note.updatedAt} format="words" />
+      </Layout.Date>
+    </Layout.Meta>
+  </Layout.Description>
+</Layout>
+```

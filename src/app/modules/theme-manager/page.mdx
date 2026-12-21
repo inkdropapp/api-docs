@@ -143,6 +143,12 @@ Available since v6.4.0.
     </Properties>
 
     ### Returns
-    Returns a map of CSS variable name to color value, e.g. `{ "--page-background": "hsl(192deg 100% 5%)" }`, or `null` if the theme can't be resolved or its palette is missing or unreadable.
+    Returns a Promise of a map of CSS variable name to color value, e.g. `{ "--page-background": "hsl(192deg 100% 5%)" }`, or of `null` if the theme can't be resolved or its palette is missing or unreadable.
+    Before v6.5.0 it returned the map itself, not a Promise.
+  </Col>
+  <Col sticky>
+    ```ts
+    const palette = await env.themes.getThemePalette('solarized-dark')
+    ```
   </Col>
 </Row>
