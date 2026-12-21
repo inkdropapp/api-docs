@@ -143,6 +143,10 @@ export const navigation: Array<NavGroup> = [
     title: 'Appendix',
     links: [
       {
+        title: 'Migration Guide to ES Modules',
+        href: '/appendix/plugin-migration-to-es-modules'
+      },
+      {
         title: 'Migration Guide from v5 to v6',
         href: '/appendix/plugin-migration-from-v5-to-v6'
       },

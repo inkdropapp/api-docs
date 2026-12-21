@@ -1,0 +1,254 @@
+export const metadata = {
+  title: 'Plugin Migration Guide to ES Modules',
+  description: 'How to make your plugin an ES module that runs without Node.js'
+}
+
+# Plugin Migration Guide to ES Modules
+
+Inkdrop is going to turn off Node.js in its windows. A window then runs your plugin like a web page runs a script: it can `import`, but it has no `require`, no `fs`, no `process` and no `electron`. To get there, Inkdrop v6.5.0 loads a plugin that is an ES module with `import()`, and gives it the APIs it needs in place of Node. This guide shows how to move a plugin over. {{ className: 'lead' }}
+
+<Note>
+  A CommonJS plugin keeps working in v6.5.0. It stops loading in the release that turns Node.js
+  off in the windows, which will be announced beforehand. All official plugins are ES modules
+  already; see [inkdropapp/plugins](https://github.com/inkdropapp/plugins) for working examples.
+</Note>
+
+## What needs to change
+
+On 2026-12-18 we read the latest release of each plugin in the registry that supports v6. Of the 48 community plugins with code, every one is CommonJS, and this is what they use. The counts come from a text search, so read them as approximate.
+
+| What the plugin does                                                   | Plugins | What to do                                                                      |
+| ---------------------------------------------------------------------- | ------: | ------------------------------------------------------------------------------- |
+| Is loaded with `require` (no `"type": "module"`)                       |      48 | [Build an ES module](#build-an-es-module)                                       |
+| Calls `require()` in the file the app loads                            |      34 | [Import the modules the app shares](#import-the-modules-the-app-shares)         |
+| Starts with `'use babel'` and has no build step                        |      18 | [Add a build step](#add-a-build-step-if-your-plugin-has-none)                   |
+| Declares its settings as `config` on the main module                   |      13 | Nothing. See [Settings](#settings)                                              |
+| Imports `fs` or `fs/promises`                                          |      13 | [Use `env.fs`](#fs-env-fs)                                                      |
+| Imports `path`                                                         |      11 | [Import `path` from `inkdrop`](#path-the-path-export-of-inkdrop)                |
+| Uses `__dirname` or `__filename`                                       |       7 | [Ask the package manager](#dirname-the-packages-path)                          |
+| Imports `electron`                                                     |       6 | [Use the app's own APIs](#electron-the-apps-own-apis)                          |
+| Imports `child_process`                                                |       5 | [No replacement](#what-has-no-replacement)                                      |
+| Reads `process.platform`                                               |       3 | [Use `env.platform`](#process-platform-env-platform)                            |
+| Imports `os`, `crypto`, `url`, `util`, `vm`, `module`, `buffer`, `net` |  1 or 2 | [Web APIs](#other-node-modules-web-apis), or [none](#what-has-no-replacement)   |
+
+## Build an ES module
+
+Three things tell Inkdrop that your plugin is an ES module, and keep an older app from loading it.
+
+```json {{ title: 'package.json' }}
+{
+  "type": "module",
+  "main": "./lib/index.js",
+  "engines": { "inkdrop": "^6.5.0" }
+}
+```
+
+- **`"type": "module"`** makes Inkdrop load the main file with `import()`. A main file that ends in `.mjs` does the same.
+- **`main` names the file with its extension.** `./lib/index` worked with `require`. An ES module is fetched by its exact name.
+- **`engines.inkdrop` starts at `^6.5.0`.** An older app would load the file with `require` and fail with a syntax error. With this range it neither installs nor loads the release.
+
+Then build the plugin as one ES module. This is the configuration of the plugin template, for [tsdown](https://tsdown.dev/):
+
+```ts {{ title: 'tsdown.config.ts' }}
+import { defineConfig } from 'tsdown'
+
+export default defineConfig({
+  entry: ['src/index.ts'],
+  outDir: 'lib',
+  format: ['esm'],
+  minify: true,
+  sourcemap: true,
+  clean: true,
+  outExtensions: () => ({ js: '.js' }),
+  deps: {
+    neverBundle: ['inkdrop', 'react', 'react/jsx-runtime', 'event-kit']
+  }
+})
+```
+
+A new plugin made with `ipm init` already has all of this. Any bundler that writes ES modules works: Rollup, esbuild, Vite.
+
+### Add a build step if your plugin has none
+
+A file that starts with `'use babel'` was compiled by Inkdrop when it was loaded. That only happens to files loaded with `require`. An ES module is run as it is, so JSX and TypeScript must be compiled before you publish. The build above does that. Point `entry` at your source file, remove the `'use babel'` line, and publish the `lib` folder.
+
+### Import the modules the app shares
+
+Inkdrop gives an ES-module plugin these modules by name. They are the app's own copies, so `react` is the same React the app renders with.
+
+- `inkdrop`
+- `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react-dom`, `react-dom/client`
+- `react-redux`
+- `event-kit`
+- `inkdrop-model`
+- `glob`
+- `@codemirror/state`, `@codemirror/view`, `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/autocomplete`
+
+Leave these out of your bundle (`neverBundle` above, `external` in Rollup and esbuild), and write them as imports:
+
+```js
+// Before
+const { CompositeDisposable } = require('event-kit')
+const { logger } = require('inkdrop')
+
+// After
+import { CompositeDisposable } from 'event-kit'
+import { logger } from 'inkdrop'
+```
+
+**Bundle everything else.** With `require`, Inkdrop found a package in your plugin's `node_modules`. An `import` of a name outside the list above fails, because a window cannot look into `node_modules`. If the package also ships files your plugin loads by URL, such as fonts, keep it in `dependencies` too, so that it is still installed next to your plugin.
+
+<Note>
+  A plugin that bundles its own copy of `react` breaks with "Invalid hook call". Check that `react`
+  and `react/jsx-runtime` are in the list your bundler leaves out.
+</Note>
+
+### Exports
+
+Export `activate`, `deactivate` and `config` by name, or put them all on one default export. Do not mix the two: when a module has a default export, Inkdrop reads only that.
+
+```js
+export const config = { fontSize: { type: 'integer', default: 14 } }
+
+export function activate(env) {}
+
+export function deactivate() {}
+```
+
+### Settings
+
+A `config` on the main module keeps working in an ES module, as shown above. You do not have to move it to `configSchema` in `package.json`.
+
+## Replace the Node.js APIs
+
+The examples use `env`, the [Environment](/modules/environment) that `activate(env)` receives. See [`activate()` receives the inkdrop environment](/appendix/plugin-migration-from-v5-to-v6#activate-receives-the-inkdrop-environment) for how to keep it for your other modules.
+
+### `fs` → `env.fs`
+
+[`env.fs`](/modules/fs) reads, writes and watches files through the main process. It has `readFile`, `writeFile`, `readdir`, `stat`, `exists`, `mkdir`, `utimes`, `rename`, `rm` and `watch`. Every method returns a promise and takes an absolute path. There are no `...Sync` methods.
+
+```js
+// Before
+const fs = require('fs')
+if (fs.existsSync(filePath)) {
+  const settings = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+}
+
+// After
+if (await env.fs.exists(filePath)) {
+  const settings = JSON.parse(await env.fs.readFile(filePath, 'utf8'))
+}
+```
+
+`readFile` without an encoding returns a `Uint8Array`, not a `Buffer`. `rm` takes the place of `unlink` and `rmdir`.
+
+### `path` → the `path` export of `inkdrop`
+
+```js
+// Before
+const path = require('path')
+
+// After
+import { path } from 'inkdrop'
+```
+
+It has `join`, `dirname`, `basename`, `extname`, `relative`, `isAbsolute` and `sep`, and follows the rules of the user's platform. It has no `resolve`, since a window has no working directory: build an absolute path with `join` from one you already have, such as `env.userDataPath`.
+
+### `__dirname` → the package's path
+
+```js
+// Before
+const stylePath = path.join(__dirname, '..', 'assets', 'theme.css')
+
+// After
+const packagePath = env.packages.getLoadedPackage('your-plugin')?.path
+const stylePath = path.join(packagePath, 'assets', 'theme.css')
+```
+
+### `process.platform` → `env.platform`
+
+```js
+// Before
+const isMacOS = process.platform === 'darwin'
+
+// After
+const isMacOS = env.platform === 'darwin'
+```
+
+`env.platform` has the same values: `'darwin'`, `'win32'` or `'linux'`. Read it inside `activate()` or later. A constant at the top of a module is evaluated before your plugin has its `env`.
+
+### `electron` → the app's own APIs
+
+| Before                              | After                                 |
+| ----------------------------------- | ------------------------------------- |
+| `clipboard.readText()`              | `env.clipboard.readText()`            |
+| `clipboard.writeText(text)`         | `env.clipboard.writeText(text)`       |
+| `shell.openExternal(url)`           | `env.appDelegate.openExternal(url)`   |
+| `remote.dialog.showOpenDialog(...)` | `env.dialog.showOpenDialog(...)`      |
+
+`openExternal` asks the user before it opens a link that is not `https:`, unless they have allowed its scheme.
+
+### Other Node modules → Web APIs
+
+| Before                               | After                                                             |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `Buffer.from(text)`                  | `new TextEncoder().encode(text)`                                  |
+| `buffer.toString('utf8')`            | `new TextDecoder().decode(bytes)`                                 |
+| `crypto.randomBytes(16)`             | `crypto.getRandomValues(new Uint8Array(16))`                      |
+| `crypto.createHash('sha256')`        | `await crypto.subtle.digest('SHA-256', bytes)`                    |
+| `url.pathToFileURL`, `fileURLToPath` | [`URL`](https://developer.mozilla.org/en-US/docs/Web/API/URL)     |
+| `node-fetch`, `http`, `https`        | [`fetch`](https://developer.mozilla.org/en-US/docs/Web/API/fetch) |
+
+`crypto` here is the global [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API), not the Node module.
+
+### What has no replacement
+
+There is no API for these yet:
+
+- `child_process`: running another program, such as `git`
+- `net`, `vm`, `module`
+- `os.homedir()` and `os.tmpdir()`
+- `ipcRenderer` and `webUtils` of `electron`
+
+If your plugin needs one of them, tell us what it does with it on [the forum](https://forum.inkdrop.app/), so that we can add what is missing before Node.js is turned off. A program that runs outside the app can read and write notes through the [local HTTP server](/data-access/local-http-server).
+
+## Keep Node.js out
+
+A lint rule stops a Node import from coming back. This is the rule the official plugins use, for [oxlint](https://oxc.rs/docs/guide/usage/linter); ESLint takes the same two rules.
+
+```json {{ title: '.oxlintrc.json' }}
+{
+  "rules": {
+    "no-restricted-globals": ["error", "process"],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": ["fs", "fs/promises", "path", "electron"],
+        "patterns": [{ "group": ["node:*"] }]
+      }
+    ]
+  }
+}
+```
+
+A dependency you bundle must not need Node either. When a package has a Node build and a browser build, tell your bundler to take the browser one (`platform: 'browser'` in tsdown).
+
+## Try it
+
+Link your plugin into the development packages folder, and turn on **Development Mode** in Preferences → General:
+
+```sh
+ipm link --dev
+```
+
+Inkdrop serves the code of a linked plugin only from that folder. A plugin linked without `--dev` fails to load, with a message that names `ipm link --dev`.
+
+Check these before you publish:
+
+- The built main file has no `require(` left.
+- Its imports name only [the modules the app shares](#import-the-modules-the-app-shares).
+- No built file is named after a Windows device: `aux.js`, `con.js`, `nul.js`, `prn.js`, `com1.js` or `lpt1.js`. Inkdrop does not serve those, on any platform.
+
+## The init file
+
+The same applies to your [init file](/guides/the-init-file). Inkdrop v6.5.0 runs `init.mjs` as an ES module, and runs `init.js` with `require` only when there is no `init.mjs`. To move over, rename `init.js` to `init.mjs` and replace each `require` with an `import` of a module from [the list above](#import-the-modules-the-app-shares). `init.mjs` cannot import a file next to it.

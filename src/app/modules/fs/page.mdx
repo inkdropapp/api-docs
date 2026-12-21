@@ -269,6 +269,69 @@ Set the access and modification times of a file or directory.
 
 ---
 
+## Rename or move {{ label: 'rename(fromPath, toPath)' }}
+
+Rename or move a file or directory. A file at the new path is replaced.
+Available since Inkdrop v6.5.0.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="fromPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+      <Property name="toPath" type="string" required>
+        Its new absolute path. The parent directory must exist, and the path must be on the same volume: a move to another volume rejects with `EXDEV`.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise that resolves when the file or directory has been moved.
+  </Col>
+  <Col sticky>
+    ```ts
+    await env.fs.rename('/path/to/draft.md', '/path/to/note.md')
+    ```
+  </Col>
+</Row>
+
+---
+
+## Delete {{ label: 'rm(targetPath, options?)' }}
+
+Delete a file or directory. It is deleted for good and does not go to the trash.
+A symbolic link is deleted itself, not what it points to.
+Available since Inkdrop v6.5.0.
+
+<Row>
+  <Col>
+    ### Parameters
+    <Properties>
+      <Property name="targetPath" type="string" required>
+        The absolute path of the file or directory.
+      </Property>
+      <Property name="options.recursive" type="boolean">
+        If `true`, a directory is deleted with everything in it. Without it, deleting a directory rejects with `ERR_FS_EISDIR`.
+      </Property>
+      <Property name="options.force" type="boolean">
+        If `true`, a path that does not exist is not an error.
+      </Property>
+    </Properties>
+
+    ### Returns
+    Returns a Promise that resolves when the file or directory has been deleted.
+  </Col>
+  <Col sticky>
+    ```ts
+    await env.fs.rm('/path/to/file.txt')
+    await env.fs.rm('/path/to/a/folder', { recursive: true, force: true })
+    ```
+  </Col>
+</Row>
+
+---
+
 ## Watch for changes {{ label: 'watch(targetPath, listener)' }}
 
 Watch a file, or a directory with everything under it, for changes.

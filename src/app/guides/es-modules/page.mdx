@@ -11,6 +11,12 @@ you might encounter a common hiccup: these packages often come as ES modules (sh
 Attempting to dynamically import an ES module from a CommonJS module using `import()` can cause Inkdrop to crash.
 As a workaround, you have to use a bundler like Rollup to include those modules into your plugin. {{ className: 'lead' }}
 
+<Note>
+  This guide is for a CommonJS plugin. From Inkdrop v6.5.0 a plugin can itself be an ES module,
+  which the app loads with `import()`. See the [Plugin Migration Guide to ES
+  Modules](/appendix/plugin-migration-to-es-modules).
+</Note>
+
 ## Example: Use Rollup
 
 As a case study, consider the math plugin which integrates [remark-math](https://github.com/remarkjs/remark-math). The solution adopted for this plugin was to utilize Rollup for bundling:
