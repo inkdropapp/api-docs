@@ -37,7 +37,7 @@ You can define a [custom command](/modules/command-registry) via [the init file]
 Let's make a command that creates new note based on your template.
 
 In this example, you define a command named `custom:new-journal`.
-Create `init.js` in [your data directory](https://docs.inkdrop.app/manual/basic-usage#user-data-directory) and write some JavaScript like the following:
+Create `init.mjs` in [your data directory](https://docs.inkdrop.app/manual/basic-usage#user-data-directory) and write some JavaScript like the following:
 
 ```js
 inkdrop.commands.add(document.body, 'custom:new-journal', async () => {
@@ -139,7 +139,7 @@ inkdrop.menu.add([
 ```
 
 Now, let's check out what it looks like.
-Inkdrop will evaluate `init.js` file every time you launch.
+Inkdrop will evaluate `init.mjs` file every time you launch.
 So, let's reload the app from menu: _Developer -> Reload_.
 And you should see the menu is added like this:
 
@@ -171,7 +171,7 @@ That's because the keystroke invokes `core:new-note` command.
 You may want to use the same keystroke to create a note based on the template automatically if you are selecting "Journal" notebook on sidebar.
 You can accomplish that by creating new command and associating it with the same keystroke.
 
-Let's make a command named `custom:new-note` in your `init.js`:
+Let's make a command named `custom:new-note` in your `init.mjs`:
 
 ```js
 ;(async () => {

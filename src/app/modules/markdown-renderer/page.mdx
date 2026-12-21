@@ -11,7 +11,7 @@ Available as `env.markdownRenderer` on the [Environment](/modules/environment) p
 It is also exported from the `inkdrop` module:
 
 ```js
-const { markdownRenderer } = require('inkdrop')
+import { markdownRenderer } from 'inkdrop'
 ```
 
 <Note>
@@ -33,20 +33,19 @@ const { markdownRenderer } = require('inkdrop')
 
     <CodeGroup title="Example plugin">
     ```js
-    const { markdownRenderer } = require('inkdrop')
+    import { markdownRenderer } from 'inkdrop'
 
-    module.exports = {
-      activate() {
-        if (markdownRenderer) {
-          markdownRenderer.remarkPlugins.push(YOUR_PLUGIN)
-        }
-      },
-      deactivate() {
-        if (markdownRenderer) {
-          markdownRenderer.remarkPlugins = markdownRenderer.remarkPlugins.filter(
-            plugin => YOUR_PLUGIN !== plugin
-          )
-        }
+    export function activate() {
+      if (markdownRenderer) {
+        markdownRenderer.remarkPlugins.push(YOUR_PLUGIN)
+      }
+    }
+
+    export function deactivate() {
+      if (markdownRenderer) {
+        markdownRenderer.remarkPlugins = markdownRenderer.remarkPlugins.filter(
+          plugin => YOUR_PLUGIN !== plugin
+        )
       }
     }
     ```
@@ -69,20 +68,19 @@ const { markdownRenderer } = require('inkdrop')
 
     <CodeGroup title="Example plugin">
     ```js
-    const { markdownRenderer } = require('inkdrop')
+    import { markdownRenderer } from 'inkdrop'
 
-    module.exports = {
-      activate() {
-        if (markdownRenderer) {
-          markdownRenderer.rehypePlugins.push(YOUR_PLUGIN)
-        }
-      },
-      deactivate() {
-        if (markdownRenderer) {
-          markdownRenderer.rehypePlugins = markdownRenderer.remarkPlugins.filter(
-            plugin => YOUR_PLUGIN !== plugin
-          )
-        }
+    export function activate() {
+      if (markdownRenderer) {
+        markdownRenderer.rehypePlugins.push(YOUR_PLUGIN)
+      }
+    }
+
+    export function deactivate() {
+      if (markdownRenderer) {
+        markdownRenderer.rehypePlugins = markdownRenderer.rehypePlugins.filter(
+          plugin => YOUR_PLUGIN !== plugin
+        )
       }
     }
     ```

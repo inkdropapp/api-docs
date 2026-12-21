@@ -60,22 +60,21 @@ env.config.get('my-plugin.anInt') // -> 1
 
 ## Defining settings for your plugin
 
-Define a schema under a `config` key in your plugin main.
+Export a schema as `config` from your plugin main.
 
 ```js
+export const config = {
+  someInt: {
+    title: 'Some int',
+    type: 'integer',
+    default: 34,
+    minimum: 10
+  }
+}
 
-module.exports = {
-  config: {
-    someInt: {
-      title: 'Some int',
-      type: 'integer',
-      default: 34,
-      minimum: 10
-    }
-  },
-
-  activate() {
-    // ...
+export function activate() {
+  // ...
+}
 ```
 
 See [plugin docs](/guides/plugin-word-count) for more info.

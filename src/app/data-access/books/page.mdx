@@ -90,7 +90,8 @@ The notebook model contains information about your notebook collections, such as
   </Col>
   <Col sticky>
     ```js {{ title: 'Import the class' }}
-    const { Book } = require('inkdrop').models
+    import { models } from 'inkdrop'
+    const { Book } = models
     ```
 
     ```js {{ title: 'Load a notebook from the database' }}

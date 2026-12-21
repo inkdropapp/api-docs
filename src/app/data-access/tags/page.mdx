@@ -93,7 +93,8 @@ The tag model contains all the information about your tags, such as their name, 
   </Col>
   <Col sticky>
     ```js {{ title: 'Import the class' }}
-    const { Tag } = require('inkdrop').models
+    import { models } from 'inkdrop'
+    const { Tag } = models
     ```
 
     ```js {{ title: 'Load a tag from the database' }}

@@ -145,7 +145,8 @@ The note model contains all the information about your notes, such as their titl
   <Col sticky>
 
     ```js {{ title: 'Import the class' }}
-    const { Note } = require('inkdrop').models
+    import { models } from 'inkdrop'
+    const { Note } = models
     ```
 
     ```js {{ title: 'Load a note from the database' }}

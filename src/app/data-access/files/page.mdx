@@ -153,7 +153,8 @@ Files capture all the essential details about the image attachments, such as con
   </Col>
   <Col sticky>
     ```js {{ title: 'Import the class' }}
-    const { File } = require('inkdrop').models
+    import { models } from 'inkdrop'
+    const { File } = models
     ```
 
     ```js {{ title: 'Load a file from the database' }}
