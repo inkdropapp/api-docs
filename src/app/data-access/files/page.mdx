@@ -100,8 +100,11 @@ Files capture all the essential details about the image attachments, such as con
       <Property name="static createFromFile(file: Readonly<File>)">
         Creates a new file attachment from the provided file and returns a new instance of the `File`.
       </Property>
-      <Property name="static createFromNativeImage(nativeImage: Record<string, any>, filename?: string)">
-        Creates a new file attachment from the provided native image and returns a new instance of the `File`.
+      <Property name="static createFromBuffer(content: Uint8Array, contentType: string, filename?: string)">
+        Creates a new file attachment from the provided bytes and returns a new instance of the `File`. Accepts any `Uint8Array` since v6.5.0, and only a `Buffer` before.
+      </Property>
+      <Property name="static createFromBase64(base64: string, contentType: string, filename?: string)">
+        Creates a new file attachment from base64-encoded content, saves it to the local database and returns a new instance of the `File`. Without a `filename`, the name is `clipboard` with the extension of `contentType`.
       </Property>
       <Property name="static createFromFilePath(filePath: string)">
         Creates a new file attachment from the provided file path and returns a new instance of the `File`.
@@ -118,14 +121,17 @@ Files capture all the essential details about the image attachments, such as con
       <Property name="setFile(file: Readonly<File>)">
         Sets the file content of the current instance with the provided file.
       </Property>
-      <Property name="setPNGBuffer(buffer: Buffer)">
-        Sets the file content of the current instance with the provided PNG buffer.
+      <Property name="setPNGBuffer(content: Uint8Array)">
+        Sets the file content of the current instance with the provided PNG image. Accepts any `Uint8Array` since v6.5.0, and only a `Buffer` before.
       </Property>
       <Property name="getAsBase64()">
         Retrieves the file attachment's data as a base64 string.
       </Property>
-      <Property name="getAsBuffer()">
-        Retrieves the file attachment's data as a buffer.
+      <Property name="getAsBytes()">
+        Retrieves the file attachment's data as a `Uint8Array`. Available since v6.5.0.
+      </Property>
+      <Property name="getAsBuffer()" deprecated>
+        Use `getAsBytes()` instead. Retrieves the file attachment's data as a Node.js `Buffer`.
       </Property>
       <Property name="saveFile(dirToSave: string)">
         Saves the file to the provided directory, which must exist and be given as an absolute path. Returns a Promise of the saved file's name. Available since v6.4.0.

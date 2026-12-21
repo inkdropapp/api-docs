@@ -81,8 +81,10 @@ Inkdrop gives an ES-module plugin these modules by name. They are the app's own 
 - `react-redux`
 - `event-kit`
 - `inkdrop-model`
-- `glob`
+- `glob` (deprecated)
 - `@codemirror/state`, `@codemirror/view`, `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/autocomplete`
+
+`glob` reads the disk with Node.js, so Inkdrop will stop sharing it when Node.js integration is turned off. List files with [`env.fs.readdir`](/modules/fs) instead.
 
 Leave these out of your bundle (`neverBundle` above, `external` in Rollup and esbuild), and write them as imports:
 
@@ -193,6 +195,7 @@ const isMacOS = env.platform === 'darwin'
 | Before                               | After                                                             |
 | ------------------------------------ | ----------------------------------------------------------------- |
 | `Buffer.from(text)`                  | `new TextEncoder().encode(text)`                                  |
+| `file.getAsBuffer()`                 | `file.getAsBytes()`                                               |
 | `buffer.toString('utf8')`            | `new TextDecoder().decode(bytes)`                                 |
 | `crypto.randomBytes(16)`             | `crypto.getRandomValues(new Uint8Array(16))`                      |
 | `crypto.createHash('sha256')`        | `await crypto.subtle.digest('SHA-256', bytes)`                    |
