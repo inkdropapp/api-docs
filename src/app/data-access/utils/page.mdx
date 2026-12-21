@@ -527,12 +527,14 @@ Provides convenient methods for managing documents in the local database.
 
 ---
 
-## Get Buffer From File {{ label: 'getBufferFromFile(fileId)' }}
+## Get Buffer From File {{ tag: 'deprecated', label: 'getBufferFromFile(fileId)' }}
 
 <Row>
   <Col>
 
-    Loads an image file as [Buffer](https://nodejs.org/api/buffer.html#buffer_buffer).
+    Loads an image file as bytes.
+
+    Deprecated. Load the file with [`File.loadWithId(fileId)`](/data-access/files#the-file-class) and call its `getAsBytes()`.
 
     ### Parameters
 
@@ -544,7 +546,7 @@ Provides convenient methods for managing documents in the local database.
 
     ### Returns
 
-    Returns a content of the image file.
+    Returns a Promise of a [Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) with the content of the image file. Despite the name of the method, it is not a Node.js `Buffer`.
   </Col>
   <Col sticky>
     <CodeGroup title="Request">
