@@ -32,11 +32,12 @@ wordcount/
 ├── styles
 │   └── wordcount.css
 ├── package.json
+├── README.md
 ├── tsconfig.json
-└── tsdown.config.js
+└── tsdown.config.ts
 ```
 
-The plugin is written in TypeScript under `src/`. Running `npm run build` compiles it with [tsdown](https://tsdown.dev/) into a `lib/` directory of plain CommonJS — that build output is what Inkdrop actually loads, and what the `main` field points to. Not every plugin will have (or need) all of these directories. Let's see what some of these are so we can start messing with them.
+The plugin is written in TypeScript under `src/`. Running `npm run build` compiles it with [tsdown](https://tsdown.dev/) into an ES module in the `lib/` directory — that build output is what Inkdrop actually loads, and what the `main` field points to. Not every plugin will have (or need) all of these directories. Let's see what some of these are so we can start messing with them.
 
 ### package.json
 
@@ -44,7 +45,8 @@ Similar to [Node modules](https://docs.npmjs.com/about-npm), Inkdrop plugins con
 
 In addition to some of the regular [Node `package.json` keys](https://docs.npmjs.com/files/package.json) available, Inkdrop `package.json` files have their own additions.
 
-- `main`: the path to the JavaScript file that's the entry point to your package. With the TypeScript scaffold this points at the **compiled** output (`./lib/index`), not your `src/` source. If this is missing, Inkdrop will default to looking for an `index.js`.
+- `type`: `"module"` makes Inkdrop load the main file as an ES module, with `import()`. Without it, Inkdrop loads the file with `require`, as CommonJS.
+- `main`: the path to the JavaScript file that's the entry point to your package. With the TypeScript scaffold this points at the **compiled** output (`./lib/index.js`), not your `src/` source. Write the file extension: an ES module is loaded by its exact name. If this is missing, Inkdrop will default to looking for an `index.js`.
 - `styleSheets`: an Array of Strings identifying the order of the style sheets your plugin needs to load. If not specified, style sheets in the `styles` directory are added alphabetically.
 - `keymaps`: an Array of Strings identifying the order of the key mappings your plugin needs to load. If not specified, mappings in the `keymaps` directory are added alphabetically.
 - `menus`: an Array of Strings identifying the order of the menu mappings your plugin needs to load. If not specified, mappings in the `menus` directory are added alphabetically.
@@ -54,25 +56,27 @@ The `package.json` in the plugin we've just generated looks like this currently:
 ```json
 {
   "name": "wordcount",
-  "main": "./lib/index",
+  "type": "module",
+  "main": "./lib/index.js",
   "version": "0.0.0",
   "description": "A short description of your package",
   "keywords": [],
   "repository": "https://github.com/your-username/inkdrop-wordcount",
   "license": "MIT",
+  "files": ["keymaps", "lib", "menus", "styles"],
   "styleSheets": ["wordcount.css"],
-  "engines": { "inkdrop": "^6.0.0" },
+  "engines": { "inkdrop": "^6.5.0" },
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@inkdropapp/types": "^0.0.8",
-    "@types/node": "^25.9.3",
-    "@types/react": "^19.2.17",
-    "tsdown": "^0.22.2",
-    "typescript": "^6.0.3"
+    "@inkdropapp/types": "^0.3.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "tsdown": "^0.23.1",
+    "typescript": "^7.0.2"
   }
 }
 ```
@@ -86,17 +90,20 @@ One of the first things you should do is ensure that this information is filled 
 </Warning>
 
 <Note>
-  This plugin targets Inkdrop 6 (`"inkdrop": "^6.0.0"`). The scaffold is written
-  in TypeScript, compiled to plain CommonJS in `lib/` by
+  This plugin needs Inkdrop v6.5.0 or later (`"inkdrop": "^6.5.0"`), the first
+  version that loads a plugin that is an ES module. The scaffold is written in
+  TypeScript, compiled to an ES module in `lib/` by
   [tsdown](https://tsdown.dev/), and typed against
   [`@inkdropapp/types`](https://npmx.dev/package/@inkdropapp/types). If you're
   upgrading an existing plugin from Inkdrop 5, follow the [Plugin Migration
-  Guide from v5 to v6](/appendix/plugin-migration-from-v5-to-v6).
+  Guide from v5 to v6](/appendix/plugin-migration-from-v5-to-v6). To turn a
+  CommonJS plugin into an ES module, follow the [Plugin Migration Guide to ES
+  Modules](/appendix/plugin-migration-to-es-modules).
 </Note>
 
 ### Source Code
 
-If you want to extend Inkdrop's behavior, your plugin should contain a single top-level module, which you export from your entry file in `src/`. In the plugin we just generated, the entry is `src/index.ts`; tsdown compiles everything under `src/` into CommonJS in `lib/`, and the `main` key points at that build output (`./lib/index`). The rest of your code lives alongside the entry file in `src/` and is imported from it.
+If you want to extend Inkdrop's behavior, your plugin should contain a single top-level module, which you export from your entry file in `src/`. In the plugin we just generated, the entry is `src/index.ts`; tsdown compiles everything under `src/` into an ES module in `lib/`, and the `main` key points at that build output (`./lib/index.js`). The rest of your code lives alongside the entry file in `src/` and is imported from it.
 
 Your plugin's top-level module is a singleton object that manages the lifecycle of your extensions to Inkdrop. Even if your plugin creates ten different components and appends them to different parts of the DOM, it's all managed from your top-level object.
 
@@ -249,7 +256,7 @@ npm install
 npm run dev     # or `npm run build` for a one-off production build
 ```
 
-Then symlink the plugin into Inkdrop for local development. Run `ipm link --dev` to symlink your repository to `dev/packages` in [the user data directory](https://docs.inkdrop.app/manual/basic-usage#user-data-directory).
+Then symlink the plugin into Inkdrop for local development. Run `ipm link --dev` to symlink your repository to `dev/packages` in [the user data directory](https://docs.inkdrop.app/manual/basic-usage#user-data-directory). Inkdrop loads the code of a linked plugin only from that folder, so a plugin linked without `--dev` fails to load.
 
 Let Inkdrop run in **Development Mode** by selecting the menu _Inkdrop > Preferences_ on macOS or _File > Settings_ on Windows and Linux, clicking the _General_ tab on the left hand navigation, and check the "_Development Mode_", then reload the app by pressing `Alt+Cmd+Shift+R` / `Alt+Ctrl+R`.
 
@@ -366,13 +373,13 @@ import { WordcountMessageDialog } from './WordcountMessageDialog'
 class InkdropPlugin implements IInkdropPlugin {
   activate(env: Environment) {
     setEnv(env)
-    env.components.registerClass(WordcountMessageDialog)
+    env.components.registerClass(WordcountMessageDialog, 'WordcountMessageDialog')
     env.layouts.addComponentToLayout('modal', 'WordcountMessageDialog')
   }
 
   deactivate(env: Environment) {
     env.layouts.removeComponentFromLayout('modal', 'WordcountMessageDialog')
-    env.components.deleteClass(WordcountMessageDialog)
+    env.components.deleteClass(WordcountMessageDialog, 'WordcountMessageDialog')
     setEnv(undefined)
   }
 }
@@ -380,7 +387,7 @@ class InkdropPlugin implements IInkdropPlugin {
 export default new InkdropPlugin()
 ```
 
-On activation it stores the environment with `setEnv(env)`, registers the `WordcountMessageDialog` class with the [component registry](/modules/component-manager), and adds it to a hidden `modals` layout. On deactivation it tears all of that down and clears the captured environment.
+On activation it stores the environment with `setEnv(env)`, registers the `WordcountMessageDialog` component under that name with the [component registry](/modules/component-manager), and adds it to the hidden `modal` layout. The name is passed explicitly because the build minifies the code, which shortens the function's own name. On deactivation it tears all of that down and clears the captured environment.
 
 See also: [Component Manager](/modules/component-manager) and [Layout Manager](/modules/layout-manager)
 
@@ -551,7 +558,7 @@ There are a few things you should double check before publishing:
 
 - Your `package.json` file has `name`, `description`, and `repository` fields.
 - Your `package.json` file has a `version` field with a value of "0.0.0".
-- Your `package.json` file has an `engines` field that contains an entry for Inkdrop. For an Inkdrop 6 plugin or theme, it should be: `"engines": {"inkdrop": "^6.0.0"}`.
+- Your `package.json` file has an `engines` field that contains an entry for Inkdrop. For a plugin that is an ES module, it should be `"engines": {"inkdrop": "^6.5.0"}`. For a theme, `"engines": {"inkdrop": "^6.0.0"}`.
 - Your plugin has a `README.md` file at the root.
 - Change the repository url in the `package.json` file to match the URL of your repository.
 - Your plugin is in a Git repository that has been pushed to [GitHub](https://github.com/). Follow [this guide](http://guides.github.com/overviews/desktop) if your plugin isn't already on GitHub.

@@ -83,7 +83,7 @@ export const useCustomComponent = <T extends ComponentType<any>>(className: stri
         A React component class to be added.
       </Property>
       <Property name="componentName" type="string">
-        A custom component class name. It is necessary if the given component is HOC ([Higher-Order Component](https://legacy.reactjs.org/docs/higher-order-components.html)).
+        A custom component class name. It is necessary if the given component is HOC ([Higher-Order Component](https://legacy.reactjs.org/docs/higher-order-components.html)), or if your build minifies the code, which shortens the component's own name.
       </Property>
     </Properties>
 
@@ -112,7 +112,7 @@ export const useCustomComponent = <T extends ComponentType<any>>(className: stri
         A React component class to be removed.
       </Property>
       <Property name="componentName" type="string">
-        A custom component class name. It is necessary if the given component is HOC ([Higher-Order Component](https://legacy.reactjs.org/docs/higher-order-components.html)).
+        A custom component class name. It is necessary if the given component is HOC ([Higher-Order Component](https://legacy.reactjs.org/docs/higher-order-components.html)), or if your build minifies the code, which shortens the component's own name.
       </Property>
     </Properties>
 

@@ -60,8 +60,16 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   outExtensions: () => ({ js: '.js' }),
+  treeshake: true,
   deps: {
-    neverBundle: ['inkdrop', 'react', 'react/jsx-runtime', 'event-kit']
+    neverBundle: [
+      'react',
+      'react/jsx-runtime',
+      'inkdrop',
+      'event-kit',
+      'inkdrop-model',
+      'react-redux'
+    ]
   }
 })
 ```
