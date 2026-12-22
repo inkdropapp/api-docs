@@ -67,7 +67,19 @@ Read [this page](/guides/integrate-with-external-programs) to learn how to confi
       <Property name="descending" type="boolean">
         Reverse the order of the output documents.
       </Property>
+      <Property name="highlight" type="boolean">
+        Pass `true` to also get where the `keyword` matched in each note.
+        It changes the shape of the response, as described below. Default is `false`. Available since v6.5.1.
+      </Property>
     </Properties>
+
+    ### Match positions
+
+    With `highlight=true`, each item of the response is an object with the note in `doc`, instead of the note itself.
+    When you also specify `keyword`, `extra.fts` contains `titleHighlights` and `bodyHighlights`, with up to 30 matches each.
+
+    Each highlight has `offStart` and `offEnd`, the offsets in the whole text, and `line`, `chStart` and `chEnd`, the position within its line.
+    `line` starts from `0`, while the line numbers in note links such as `inkdrop://note/BKzzd8iGK#L1` start from `1`.
 
   </Col>
   <Col sticky>
@@ -98,6 +110,37 @@ Read [this page](/guides/integrate-with-external-programs) to learn how to confi
         "tags": ["tag:HyBgJ94gx", "tag:h11OMPbSs"],
         "_id": "note:BKzzd8iGK",
         "_rev": "19-d882f96ee27f7b9f71f6183b0cab9193"
+      }
+    ]
+    ```
+
+    <CodeGroup title="Request with match positions" tag="GET" label="/notes">
+
+    ```bash {{ title: 'cURL' }}
+    curl "https://localhost:19840/notes?keyword=example&highlight=true" \
+      -H "Authorization: Basic {token}"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    [
+      {
+        "doc": {
+          "title": "hello",
+          "body": "example note",
+          "_id": "note:BKzzd8iGK",
+          "_rev": "19-d882f96ee27f7b9f71f6183b0cab9193",
+          ...
+        },
+        "extra": {
+          "fts": {
+            "titleHighlights": [],
+            "bodyHighlights": [
+              { "offStart": 0, "offEnd": 7, "line": 0, "chStart": 0, "chEnd": 7 }
+            ]
+          }
+        }
       }
     ]
     ```
